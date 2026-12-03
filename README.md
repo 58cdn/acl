@@ -24,7 +24,10 @@ Clash Meta / Mihomo 的 SublinkPro 模板与经审阅的 ACL4SSR 规则快照。
 - 常规解析与 `.cn` 策略使用阿里、腾讯两家国内 DoH；海外 fallback 的 Cloudflare/Google DoH 和 Cloudflare DoT 均显式加 `#自动选择`，强制通过只含代理测速组的出口。AI 域名走该 fallback；普通域名依照 fallback-filter 处理异常答案。这是国内解析器与海外代理 fallback 的分工，不按用户所在地自动选择，也不声称覆盖全部 DNS 污染形态。
 - `default-nameserver` 使用国内 DNS 的 IP 引导加密解析器主机名，可能产生明文引导查询。`proxy-server-nameserver` 独立使用国内 DoH 解析代理节点，不能指回依赖该节点的代理 DNS，避免循环依赖。海外解析器经 `自动选择`，即使流量选择器手动设成 DIRECT 也不会自动改成 DNS 直连；代理全部故障时应报告解析失败。AI 域名指定 fallback 仅影响 DNS，不改变 AI 流量策略。
 - 私人入口把 git.yun、open.yun 和 sa.linux.yun 交给 `system` DNS，并加入 fake-ip-filter。固定 Mihomo 的 Windows 实现枚举已启用且有网关的适配器 DNS，POSIX 实现读取 `/etc/resolv.conf`；它不是操作系统完整 split-DNS/Windows NRPT 调度器，也不保证枚举出 Tailscale/ZeroTier 的专用解析器。若 system 不可用，在 `config/private.override.yaml` 的相应 nameserver-policy 中填写你已核实的私域 DNS 地址（标量或列表），再生成。不要猜内网 IP，也不要指回 Mihomo 自己的 DNS 监听地址或形成转发环。fake-ip-filter 本身不负责 DNS 路由。
-- 旧 `config/clash.override.yaml` 是专门生成的 Clash Party 覆盖入口：`fake-ip-filter+` 追加并保留 `*.lan`、`*.local`、localhost、`*.ts.net`。scalar `+.git.yun: system` 保留字面 `+`；只有数组型策略键转义为 `<+.git.yun>`，避免客户端误判为前插指令。不要直接用 canonical 文件代替旧覆盖入口。
+- 在 Windows 的 Clash Party 系统代理绕过列表中保留原有条目，再添加 `*.ts.net`。遵循系统代理的应用会通过 Windows MagicDNS 直接访问这些域名。
+- 显式指定 Mihomo 代理端口的应用由 `DOMAIN-SUFFIX,ts.net,DIRECT` 分流。覆写为 `+.ts.net` 配置同一个 MagicDNS 地址的两条查询路径。`udp://100.100.100.100:53#Tailscale` 在 Windows 上绑定 Tailscale 网卡，避免 TUN 自动选中物理网卡后查询超时；裸地址供能按系统路由访问 MagicDNS 的设备使用。两种访问方式都受目标 tailnet 的访问策略约束。
+- 旧 `config/clash.override.yaml` 是专门生成的 Clash Party 覆盖入口：`fake-ip-filter+` 追加并保留已有排除项，`route-exclude-address+` 将 Tailscale 的 IPv4 和 IPv6 地址段追加到已有 TUN 路由排除列表。scalar `+.git.yun: system` 保留字面 `+`；只有数组型策略键转义为 `<+.git.yun>`，避免客户端误判为前插指令。不要直接用 canonical 文件代替旧覆盖入口。
+- Clash Party 2.0.5 会在订阅覆写之后合并客户端的 TUN 设置。启用 TUN 时，若生效配置的 `tun.route-exclude-address` 仍为空，请在客户端的 TUN 路由排除列表中加入 `100.64.0.0/10` 和 `fd7a:115c:a1e0::/48`，并保留已有条目。
 - fallback-filter 只过滤保留/异常结果，不把整个 CGNAT 网段当污染；加密 DNS、节点可达性及私域解析仍取决于运行环境。不作“零泄漏”或国内/海外均可联网承诺。
 
 ## 单 URL 测速与容错边界

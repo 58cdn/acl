@@ -39,7 +39,12 @@ def prepare(base, private=False, ipv6=False, probe_endpoints=False, check=probe,
         config["rules"] = overlay["+rules"] + [r for r in config["rules"] if r not in hooks]
         config["rule-providers"].update(overlay["rule-providers"])
         config["dns"]["nameserver-policy"].update(overlay["dns"]["nameserver-policy"])
-        config["dns"]["fake-ip-filter"] += overlay["dns"]["fake-ip-filter"]
+        filters = config["dns"]["fake-ip-filter"] + overlay["dns"]["fake-ip-filter"]
+        config["dns"]["fake-ip-filter"] = list(dict.fromkeys(filters))
+        if "route-exclude-address" in overlay.get("tun", {}):
+            tun = config.setdefault("tun", {})
+            routes = tun.get("route-exclude-address", []) + overlay["tun"]["route-exclude-address"]
+            tun["route-exclude-address"] = list(dict.fromkeys(routes))
     if probe_endpoints:
         groups = [g for g in config["proxy-groups"] if g["type"] == "url-test"]
         chosen, failures = choose(groups, check)

@@ -9,6 +9,9 @@ def legacy_overlay(overlay):
     result = copy.deepcopy(overlay)
     dns = result["dns"]
     dns["fake-ip-filter+"] = dns.pop("fake-ip-filter")
+    if "route-exclude-address" in result.get("tun", {}):
+        tun = result["tun"]
+        tun["route-exclude-address+"] = tun.pop("route-exclude-address")
     # Scalar values preserve literal + keys in deepMerge. Array values do not.
     dns["nameserver-policy"] = {
         (f"<{key}>" if isinstance(value, list) and (key.startswith("+") or key.endswith("+")) else key): value

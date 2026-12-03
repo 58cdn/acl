@@ -8,6 +8,7 @@ for (const [canonical, legacy] of [[fixture.canonical, fixture.legacy], [fixture
   const actual = deepMerge(structuredClone(fixture.base), legacy, true)
   assert.deepEqual(actual.dns['fake-ip-filter'], [...fixture.base.dns['fake-ip-filter'], ...canonical.dns['fake-ip-filter']])
   assert.deepEqual(actual.dns['nameserver-policy'], {...fixture.base.dns['nameserver-policy'], ...canonical.dns['nameserver-policy']})
+  assert.deepEqual(actual.tun['route-exclude-address'], [...(fixture.base.tun?.['route-exclude-address'] ?? []), ...canonical.tun['route-exclude-address']])
   assert.deepEqual(actual.rules.slice(0, canonical['+rules'].length), canonical['+rules'])
   assert.equal(actual.rules[0], 'IP-CIDR,100.64.0.0/10,DIRECT,no-resolve')
   assert.equal(actual.rules.at(-1), 'MATCH,漏网之鱼')

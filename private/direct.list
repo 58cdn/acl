@@ -1,4 +1,6 @@
 # Generated from config/private.override.yaml; do not edit.
+IP-CIDR6,fd7a:115c:a1e0::/48,no-resolve
+DOMAIN-SUFFIX,ts.net
 DOMAIN,ssh.git.yun
 DOMAIN,lib.ituohuang.com
 DOMAIN,sa.linux.yun

@@ -49,6 +49,22 @@ class Regressions(unittest.TestCase):
         self.assertFalse(disabled["ipv6"])
         self.assertNotIn("fake-ip-range6", disabled["dns"])
 
+    def test_tailscale_policy_survives_generation_and_keeps_existing_tun_routes(self):
+        base = load(ROOT / "config/Clash.ini")
+        existing_route = "192.0.2.0/24"
+        base["tun"] = {"enable": False, "route-exclude-address": [existing_route]}
+        private = prepare(base, private=True)
+        for config in (base, private):
+            self.assertEqual(route_domain(config, "device.tailnet.ts.net"), "DIRECT")
+            self.assertEqual(config["dns"]["nameserver-policy"]["+.ts.net"], [
+                "udp://100.100.100.100:53#Tailscale", "100.100.100.100",
+            ])
+            self.assertEqual(config["dns"]["fake-ip-filter"].count("+.ts.net"), 1)
+        self.assertEqual(private["tun"], {
+            "enable": False,
+            "route-exclude-address": [existing_route, "100.64.0.0/10", "fd7a:115c:a1e0::/48"],
+        })
+
     def test_legacy_overlay_preserves_base_and_literal_policy_keys(self):
         canonical = load(ROOT / "config/private.override.yaml")
         legacy = legacy_overlay(canonical)
