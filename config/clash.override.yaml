@@ -7,6 +7,7 @@
 - PROCESS-NAME,tailscale-ipn.exe,DIRECT
 - PROCESS-NAME,tailscaled,DIRECT
 - DOMAIN-SUFFIX,ts.net,DIRECT
+- DOMAIN-SUFFIX,taild49cbf.ts.net,DIRECT
 - DOMAIN,ssh.git.yun,DIRECT
 - DOMAIN,lib.ituohuang.com,DIRECT
 - DOMAIN,sa.linux.yun,DIRECT
